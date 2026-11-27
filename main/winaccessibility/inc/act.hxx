@@ -62,7 +62,7 @@ static bool ActivateActContext()
 	actctx.lpResourceName = MAKEINTRESOURCE(97);
 	actctx.dwFlags = ACTCTX_FLAG_RESOURCE_NAME_VALID;
 
-	HANDLE pActCtx = CreateActCtx(&actctx);
+	pActCtx = CreateActCtx(&actctx);
 
 	if(pActCtx != INVALID_HANDLE_VALUE)
 	{
@@ -70,6 +70,8 @@ static bool ActivateActContext()
 		{
 			return true;
 		}
+
+		ReleaseActCtx(pActCtx);
 	}
 	pActCtx = INVALID_HANDLE_VALUE;
 	lpCookie = 0;
@@ -82,9 +84,17 @@ static void DeactivateActContext()
 		return;
 
 	if(lpCookie)
-		DeactivateActCtx(0, lpCookie);
+	{
+		if (!DeactivateActCtx(0, lpCookie))
+			return;
+
+		lpCookie = 0;
+	}
 
 	if(pActCtx!=INVALID_HANDLE_VALUE)
+	{
 		ReleaseActCtx(pActCtx);
+		pActCtx = INVALID_HANDLE_VALUE;
+	}
 }
 #endif
